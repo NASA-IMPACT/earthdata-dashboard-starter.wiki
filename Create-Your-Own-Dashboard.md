@@ -58,10 +58,10 @@ Navigate to https://github.com/NASA-IMPACT/dashboard-api-starter, click "Use thi
 
 ### 2b. Add Github secrets for the Github workflow + actions
 
-    * `AWS_REGION`
-    * `AWS_ACCOUNT_ID`
-    * `AWS_ACCESS_KEY_ID`
-    * `AWS_SECRET_ACCESS_KEY`
+* `AWS_REGION`
+* `AWS_ACCOUNT_ID`
+* `AWS_ACCESS_KEY_ID`
+* `AWS_SECRET_ACCESS_KEY`
 
 If you have the aws cli installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch these credentials from a profile using:
 
