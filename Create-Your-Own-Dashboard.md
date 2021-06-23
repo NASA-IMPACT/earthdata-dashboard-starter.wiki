@@ -70,6 +70,17 @@ BUCKET: myproject-dashboard-datasets
 
 Navigate to https://github.com/NASA-IMPACT/dashboard-api-starter, click "Use this template", and give the repo a name, e.g., `myproject-dashboard-api`.
 
+### 2b. Bootstrap CDK
+
+This performs the AWS Cloud Development Kit (CDK) bootstrap procedure, which is necessary to
+deploy a CDK project. The argument to `--profile` should be the name of the profile to be used by the GitHub action to deploy.
+
+```
+export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --profile github-deploy | jq .Account -r)
+export AWS_REGION=$(aws configure get region)
+cdk bootstrap aws://$AWS_ACCOUNT_ID/$AWS_REGION --all
+```
+
 ### 2b. Add Github secrets for the Github workflow + actions
 
 Add repository secrets for deploy:
@@ -85,6 +96,8 @@ If you have the AWS CLI installed and the `github-deploy` user as part of your ~
 # AWS_ACCOUNT - make sure there isn't an extra line break when pasting into Github Secrets!!!
 echo $(aws sts get-caller-identity --profile github-deploy | jq .Account -r) | pbcopy
 ```
+
+
 
 ### 2c. Update deployment configuration
 
