@@ -1,39 +1,53 @@
 # Create your own dashboard
 
+- [Create your own dashboard](#create-your-own-dashboard)
+  - [Pre-requisites:](#pre-requisites)
+  - [1. Deploy the Dashboard Datasets](#1-deploy-the-dashboard-datasets)
+    - [1a. Create the repo](#1a-create-the-repo)
+    - [1b. Export the project name](#1b-export-the-project-name)
+    - [1c. Add GitHub secrets for the GitHub workflow + actions](#1c-add-github-secrets-for-the-github-workflow--actions)
+    - [1d. Configure the bucket parameter](#1d-configure-the-bucket-parameter)
+  - [2. Deploy the Dashboard API](#2-deploy-the-dashboard-api)
+    - [2a. Create your repo](#2a-create-your-repo)
+    - [2b. Add Github secrets for the Github workflow + actions](#2b-add-github-secrets-for-the-github-workflow--actions)
+    - [2c. Update deployment configuration](#2c-update-deployment-configuration)
+  - [3. Deploy the Dashboard UI](#3-deploy-the-dashboard-ui)
+    - [3a. Create the repo](#3a-create-the-repo)
+    - [3b. Add Github secrets for the Github workflow + actions](#3b-add-github-secrets-for-the-github-workflow--actions)
+  - [IAM Permissions](#iam-permissions)
+
 ## Pre-requisites:
 
-* AWS Account and credentials for an IAM user to create or use an existing bucket for dataset metadata json files and front-end webassets
-* IAM user for github access to deploy associated AWS resources (list of resources forthcoming)
+* IAM User credentials to put the dataset metadata json files in S3, deploy the dashboard-api service as a Lambda API, and publish front-end web assets as an S3 website. The required permissions are specified [here](#iam-permissions).
 
-## 1. Create and deploy the datasets repo
+## 1. Deploy the Dashboard Datasets
 
 ### 1a. Create the repo
 
-Navigate to https://github.com/NASA-IMPACT/dashboard-datasets-starter, click "Use this template" and give the repo a name.
+Navigate to [NASA-IMPACT/dashboard-datasets-starter](https://github.com/NASA-IMPACT/dashboard-datasets-starter), click "Use this template", and give the repo a name, e.g., `myproject-dashboard-datasets`.
 
-### 1b. Create the bucket
+### 1b. Export the project name
 
-Create a bucket:
+Export the name of your project as a shell variable so that it can be used in other commands:
 
 ```bash
-# export AWS_PROFILE=
+export PROJECT=myproject # set to whatever the name of your project is
+# if using an AWS profile other than default, export AWS_PROFILE 
 export BUCKET_NAME=$PROJECT-dashboard-datasets
-aws s3api create-bucket --bucket $BUCKET_NAME --region us-east-1
 ```
 
-### 1c. Add Github secrets for the Github workflow + actions
+### 1c. Add GitHub secrets for the GitHub workflow + actions
 
-Add repository secrets for a github user:
+Add repository secrets for deploy:
 
-* Find or create secruity credentials for a `github-deploy` user (for example, our github-deploy user credentials can be found here: https://console.aws.amazon.com/iam/home?region=us-east-1#/users/github-deploy?section=security_credentials)
-  * ADD ME: what permissions are required?
-* Add the following credentials to https://github.com/PROJECT_ORG/PROJECT_REPO/settings/secrets/actions/new
+* Find or create credentials for an IAM user (a good name is `myproject-dashboard-github-deploy`, but referred to as `github-deploy` in this document) with the appropriate  [IAM Permissions](#iam-permissions)
+* Add the following entries to the GitHub repo under `Settings -> Secrets -> New repository Secret` (https://github.com/PROJECT_ORG/PROJECT_REPO/settings/secrets/actions/new):
 
-    * `AWS_REGION`
-    * `AWS_ACCESS_KEY_ID`
-    * `AWS_SECRET_ACCESS_KEY`
+* `AWS_REGION`
+* `AWS_ACCESS_KEY_ID`
+* `AWS_SECRET_ACCESS_KEY`
 
-If you have the aws cli installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch these credentials from a profile using:
+If you have the AWS CLI installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch these credentials from a profile using:
 
 ```bash
 # AWS_ACCESS_KEY_ID
@@ -42,54 +56,56 @@ echo $(aws configure get aws_access_key_id --profile github-deploy) | pbcopy
 echo $(aws configure get aws_secret_access_key --profile github-deploy) | pbcopy
 ```
 
-### 1d. Configure the bucket
+### 1d. Configure the bucket parameter
 
-Replace whatever is in `config.yml` after `BUCKET` with `BUCKET_NAME`:
+Replace the value in `config.yml` for `BUCKET` with the same value used previously for `BUCKET_NAME`, e.g., :
 
-```bash
-BUCKET: aimee-dashboard-datasets
+```
+BUCKET: myproject-dashboard-datasets
 ```
 
-## 2. Deploy the API
+## 2. Deploy the Dashboard API
 
 ### 2a. Create your repo
 
-Navigate to https://github.com/NASA-IMPACT/dashboard-api-starter, click "Use this template" and give the repo a name.
+Navigate to https://github.com/NASA-IMPACT/dashboard-api-starter, click "Use this template", and give the repo a name, e.g., `myproject-dashboard-api`.
 
 ### 2b. Add Github secrets for the Github workflow + actions
+
+Add repository secrets for deploy:
 
 * `AWS_REGION`
 * `AWS_ACCOUNT_ID`
 * `AWS_ACCESS_KEY_ID`
 * `AWS_SECRET_ACCESS_KEY`
 
-If you have the aws cli installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch these credentials from a profile using:
+If you have the AWS CLI installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch the Account ID for `AWS_ACCOUNT_ID` from a profile using:
 
 ```bash
 # AWS_ACCOUNT - make sure there isn't an extra line break when pasting into Github Secrets!!!
 echo $(aws sts get-caller-identity --profile github-deploy | jq .Account -r) | pbcopy
-# AWS_ACCESS_KEY_ID
-echo $(aws configure get aws_access_key_id --profile github-deploy) | pbcopy
-# AWS_SECRET_ACCESS_KEY
-echo $(aws configure get aws_secret_access_key --profile github-deploy) | pbcopy
 ```
 
 ### 2c. Update deployment configuration
 
-Navigate to https://github.com/PROJECT_ORG/PROJECT_REPO/edit/main/.github/workflows/deploy.yml
-
-and update the values:
+Navigate to https://github.com/PROJECT_ORG/PROJECT_REPO/edit/main/.github/workflows/deploy.yml and update these 
+parameters to values relevant to your deployment. 
 
 ```yml
-# Pick a name
-PROJECT_NAME: 'template-project'
-# Use the bucket used from your dashboard-datasets repo
-DATA_BUCKET: 'bucket-does-not-exist'
-# Use an existing dynamic tileserver endpoint
+# Pick a name, e.g., the PROJECT variable previously defined
+PROJECT_NAME: 'myproject' 
+# Use the bucket used from your dashboard-datasets repo, e.g., the BUCKET_NAME variable previously defined
+DATA_BUCKET: 'myproject-dashboard-datasets'
+# Use an existing vector tileserver endpoint, e.g., mbtileserver
+VECTOR_TILESERVER_URL: ''
+# Use an existing dynamic tileserver endpoint, e.g., titiler
 TITILER_SERVER_URL: ''
 ```
 
-## 3. Deploy the dashboard!
+This change will trigger a GitHub Action to deploy.  When deployment is complete, look under the
+"Deploy the resources to AWS" step to find the URL of the deployed service.  Because the URL contains the AWS Region that specified by the AWS_REGION secret, it is replaced with `***` in the output, e.g. `myproject-dashboard-api-lambda-main.APIEndpoint = https://3pc117sqef.execute-api.***.amazonaws.com/`, so replace the `***` with the region (e.g., `us-east-1`) to get the complete URL (e.g., `https://3pc117sqef.execute-api.us-east-1.amazonaws.com/`).
+
+## 3. Deploy the Dashboard UI
 
 ### 3a. Create the repo
 
@@ -97,24 +113,47 @@ Navigate to https://github.com/NASA-IMPACT/earthdata-dashboard-starter, click "U
 
 ### 3b. Add Github secrets for the Github workflow + actions
 
+Add repository secrets for deploy:
+
 * `AWS_REGION`
 * `AWS_ACCOUNT_ID`
 * `AWS_ACCESS_KEY_ID`
 * `AWS_SECRET_ACCESS_KEY`
-* `API_URL` - The API endpoint returned from Step 2 (dashboard-api-starter) PLUS `/v1`
-* `STAGING_API_URL` - You can use the same value as `API_URL` but the staginb branch can be used to manage 2 environments (staging and production)
-
-If you have the aws cli installed and the `github-deploy` user as part of your ~/.aws/credentials profiles, you can fetch these credentials from a profile using:
-
-```bash
-# AWS_ACCOUNT
-echo $(aws sts get-caller-identity --profile github-deploy | jq .Account -r) | pbcopy
-# AWS_ACCESS_KEY_ID
-echo $(aws configure get aws_access_key_id --profile github-deploy) | pbcopy
-# AWS_SECRET_ACCESS_KEY
-echo $(aws configure get aws_secret_access_key --profile github-deploy) | pbcopy
-```
+* `API_URL` - The API endpoint returned from Step 2 (dashboard-api) appended with `/v1`, e.g., `https://2cd8ra6nm3.execute-api.us-east-1.amazonaws.com/v1`
+* `STAGING_API_URL` - You can use the same value as `API_URL`, but the staging branch can be used to manage two environments (staging and production)
 
 Update the `PROJECT` in the `.github/workflows/deploy.yml`
 
-Re-run the failed action and see the dashboard deployed!
+Re-run the failed action, and the Dashboard UI should now deploy successfully!
+
+To find the URL of the deployed dashboard, got the AWS Console, find the CloudFormation Stack in AWS, 
+then find the S3 Bucket resource in that Stack that the website is deployed in, 
+then under `Properties->Static Website Hosting` you'll see the deployed URL.
+
+## IAM Permissions
+
+Creating a policy with precise permissions for deployment is difficult, as many of the resources created
+are dynamically named, and therefore can't be pre-defined in a policy. This policy is over-permissive, but
+simple and functional.
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "VisualEditor0",
+            "Effect": "Allow",
+            "Action": [
+                "iam:*",
+                "s3:*",
+                "apigateway:*",
+                "lambda:*",
+                "ec2:*",
+                "cloudformation:*",
+                "elasticache:*"
+            ],
+            "Resource": "*"
+        }
+    ]
+}
+```
