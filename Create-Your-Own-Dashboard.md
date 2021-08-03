@@ -4,8 +4,7 @@
   - [Pre-requisites:](#pre-requisites)
   - [1. Deploy the Dashboard Datasets](#1-deploy-the-dashboard-datasets)
     - [1a. Create the repo](#1a-create-the-repo)
-    - [1b. Export the project name](#1b-export-the-project-name)
-    - [1c. Add GitHub secrets for the GitHub workflow + actions](#1c-add-github-secrets-for-the-github-workflow--actions)
+    - [1b. Add GitHub secrets for the GitHub workflow + actions](#1b-add-github-secrets-for-the-github-workflow--actions)
     - [1d. Configure the bucket parameter](#1d-configure-the-bucket-parameter)
   - [2. Deploy the Dashboard API](#2-deploy-the-dashboard-api)
     - [2a. Create your repo](#2a-create-your-repo)
@@ -27,17 +26,7 @@
 
 Navigate to [NASA-IMPACT/dashboard-datasets-starter](https://github.com/NASA-IMPACT/dashboard-datasets-starter), click "Use this template", and give the repo a name, e.g., `myproject-dashboard-datasets`.
 
-### 1b. Export the project name
-
-Export the name of your project as a shell variable so that it can be used in other commands:
-
-```bash
-export PROJECT=myproject # set to whatever the name of your project is
-# if using an AWS profile other than default, export AWS_PROFILE 
-export BUCKET_NAME=$PROJECT-dashboard-datasets
-```
-
-### 1c. Add GitHub secrets for the GitHub workflow + actions
+### 1b. Add GitHub secrets for the GitHub workflow + actions
 
 Add repository secrets for deploy:
 
