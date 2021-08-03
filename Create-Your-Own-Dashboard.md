@@ -2,6 +2,7 @@
 
 - [Create your own dashboard](#create-your-own-dashboard)
   - [Pre-requisites:](#pre-requisites)
+  - Deploy the Dynamic Tiler API (aka titiler), see https://developmentseed.org/titiler/deployment/aws/lambda/ for instructions
   - [1. Deploy the Dashboard Datasets](#1-deploy-the-dashboard-datasets)
     - [1a. Create the repo](#1a-create-the-repo)
     - [1b. Add GitHub secrets for the GitHub workflow + actions](#1b-add-github-secrets-for-the-github-workflow--actions)
