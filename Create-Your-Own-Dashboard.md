@@ -19,6 +19,7 @@
 ## Pre-requisites:
 
 * IAM User credentials to put the dataset metadata json files in S3, deploy the dashboard-api service as a Lambda API, and publish front-end web assets as an S3 website. The required permissions are specified [here](#iam-permissions).
+* CDK
 
 ## 1. Deploy the Dashboard Datasets
 
