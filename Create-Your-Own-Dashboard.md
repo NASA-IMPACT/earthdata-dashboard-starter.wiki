@@ -153,6 +153,7 @@ Below, replace `ACCOUNT_ID` and `PROJECT_NAME`.
                 "iam:CreateRole",
                 "iam:AttachRolePolicy",
                 "iam:PutRolePolicy",
+                "iam:DetachRolePolicy",
                 "s3:*",
                 "apigateway:*",
                 "lambda:*",
