@@ -140,6 +140,8 @@ Creating a policy with precise permissions for deployment is difficult, as many 
 are dynamically named, and therefore can't be pre-defined in a policy. This policy is over-permissive, but
 simple and functional.
 
+Below, replace `ACCOUNT_ID` and `PROJECT_NAME`.
+
 ```json
 {
     "Version": "2012-10-17",
@@ -148,7 +150,9 @@ simple and functional.
             "Sid": "VisualEditor0",
             "Effect": "Allow",
             "Action": [
-                "iam:*",
+                "iam:CreateRole",
+                "iam:AttachRolePolicy",
+                "iam:PutRolePolicy",
                 "s3:*",
                 "apigateway:*",
                 "lambda:*",
@@ -156,7 +160,7 @@ simple and functional.
                 "cloudformation:*",
                 "elasticache:*"
             ],
-            "Resource": "*"
+            "Resource": "arn:aws:iam::ACCOUNT_ID:role/PROJECT_NAME*"
         }
     ]
 }
