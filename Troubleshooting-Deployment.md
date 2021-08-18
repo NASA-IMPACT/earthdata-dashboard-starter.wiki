@@ -11,3 +11,11 @@ Solution: You can request a service limit increase via [AWS Service Quotas Dashb
 Using AWS Cloud9 to deploy titiler lambda with CDK is generating a "run out of available disk space" error creating the docker image.
 
 Solution: Unresolved
+
+## Deploying the Dashboard returns an Access Denied error
+
+When the github actions workflow tries to create and make public the bucket used to store the dashboard assets, the workflow fails with the error `API: s3:PutBucketPolicy Access Denied`.
+
+This may not be an error because of a certain IAM policy attached to the given user, it is coming from the fact that "Block Public Access Settings for this account" setting is turned "on".
+
+Solution: Navigate to https://s3.console.aws.amazon.com/s3/settings and allow public access to buckets within the AWS account.
