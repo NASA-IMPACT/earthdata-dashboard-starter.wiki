@@ -134,7 +134,7 @@ To find the URL of the deployed dashboard, got the AWS Console, find the CloudFo
 then find the S3 Bucket resource in that Stack that the website is deployed in, 
 then under `Properties->Static Website Hosting` you'll see the deployed URL.
 
-### Creating a CloudFront distribution
+### WIP: Creating a CloudFront distribution
 
 You will want to create a CloudFront distribution so that when the webpages are reloaded content can still be loaded from the S3 bucket (and not result in a 404 error).
 
