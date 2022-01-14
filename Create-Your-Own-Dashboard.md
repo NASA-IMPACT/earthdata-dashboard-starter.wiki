@@ -168,14 +168,14 @@ Below, replace `ACCOUNT_ID` and `PROJECT_NAME`.
                 "iam:DetachRolePolicy",
                 "iam:DeleteRole",
                 "iam:GetRole",
-                "s3:PutBucketPolicy",
+                "s3:*",
                 "apigateway:*",
                 "lambda:*",
                 "ec2:*",
                 "cloudformation:*",
                 "elasticache:*"
             ],
-            "Resource": "arn:aws:iam::ACCOUNT_ID:role/PROJECT_NAME*"
+            "Resource": "*"
         }
     ]
 }
